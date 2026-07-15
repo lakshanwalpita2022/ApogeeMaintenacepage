@@ -416,6 +416,59 @@
     text-align: center;
   }
 
+  /* ---------- live clock (bottom-left HUD) ---------- */
+  .clock {
+    position: fixed;
+    left: 20px;
+    bottom: 26px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(11,16,32,0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    font-variant-numeric: tabular-nums;
+  }
+  .clock .live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+    animation: blink 1.4s ease-in-out infinite;
+  }
+  .clock .stamp {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+  .clock .c-time {
+    font-family: "SF Mono", "Menlo", "Consolas", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--white);
+  }
+  .clock .c-time .c-sec { color: var(--cyan); }
+  .clock .c-date {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+  @media (max-width: 520px) {
+    .clock { left: 12px; bottom: 22px; padding: 8px 12px; }
+    .clock .c-time { font-size: 14px; }
+  }
+  /* keep the centered footer clear of the fixed corner clock on narrow screens */
+  @media (max-width: 640px) {
+    footer { padding-bottom: 112px; }
+  }
+
   /* Respect reduced-motion by calming the flashing / drifting effects that can
      bother motion-sensitive users, while keeping the core mechanical loops
      (gears, robot arm, conveyor, piston) running so the scene still feels alive. */
@@ -671,6 +724,14 @@
 
 </main>
 
+<div class="clock" role="timer" aria-live="off">
+  <span class="live-dot"></span>
+  <span class="stamp">
+    <span class="c-time" id="clockTime">--:--:--</span>
+    <span class="c-date" id="clockDate">—</span>
+  </span>
+</div>
+
 <footer>&copy; 2026 APOGEE AUTOMATION SYSTEMS — WE APPRECIATE YOUR PATIENCE</footer>
 
 <script>
@@ -700,6 +761,28 @@
       }, 4000);
     }
     requestAnimationFrame(frame);
+  })();
+
+  // Live date + time clock (bottom-left)
+  (function () {
+    var timeEl = document.getElementById('clockTime');
+    var dateEl = document.getElementById('clockDate');
+    var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    function tick() {
+      var d = new Date();
+      var h = d.getHours();
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      var h12 = h % 12 || 12;
+      timeEl.innerHTML = pad(h12) + ':' + pad(d.getMinutes()) +
+        '<span class="c-sec">:' + pad(d.getSeconds()) + '</span> ' + ampm;
+      dateEl.textContent = days[d.getDay()] + ', ' + d.getDate() + ' ' +
+        months[d.getMonth()] + ' ' + d.getFullYear();
+    }
+    tick();
+    setInterval(tick, 1000);
   })();
 </script>
 
