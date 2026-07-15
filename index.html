@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apogee Automation Systems — Under Maintenance</title>
+<style>
+  :root {
+    --bg-deep:    #0b1020;
+    --bg-panel:   #101830;
+    --line:       #1e2a4a;
+    --amber:      #ffb347;
+    --amber-hot:  #ff8c1a;
+    --cyan:       #35d0e0;
+    --steel:      #8fa3c8;
+    --steel-dim:  #55668f;
+    --white:      #eef3ff;
+    --green:      #3ddc84;
+    --red:        #ff5252;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, #16224a 0%, transparent 60%),
+      var(--bg-deep);
+    color: var(--white);
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* ---------- blueprint grid backdrop ---------- */
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(53,208,224,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(53,208,224,0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 30%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* faint scan line drifting down */
+  .scanline {
+    position: fixed;
+    left: 0; right: 0;
+    height: 120px;
+    background: linear-gradient(180deg, transparent, rgba(53,208,224,0.045), transparent);
+    animation: scan 9s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes scan {
+    0%   { top: -20%; }
+    100% { top: 110%; }
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    width: min(960px, 92vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: auto;
+    padding: 36px 0 42px;
+  }
+
+  /* ---------- hazard tape ribbons ---------- */
+  .hazard {
+    position: fixed;
+    left: 0; right: 0;
+    height: 14px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--amber) 0 22px,
+      #1a1a1a 22px 44px
+    );
+    background-size: 62px 14px;
+    animation: tape 2.4s linear infinite;
+    z-index: 2;
+    opacity: 0.9;
+  }
+  .hazard.top { top: 0; }
+  .hazard.bottom { bottom: 0; animation-direction: reverse; }
+  @keyframes tape {
+    0%   { background-position: 0 0; }
+    100% { background-position: 62px 0; }
+  }
+
+  /* ---------- brand / logo ---------- */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .brand .logo {
+    width: 58px;
+    height: 58px;
+    flex: none;
+    filter: drop-shadow(0 6px 14px rgba(226,102,30,0.4));
+    animation: logoFloat 4.5s ease-in-out infinite;
+  }
+  @keyframes logoFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+  .brand .brand-name {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+  .brand .brand-name .b-top {
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--white);
+  }
+  .brand .brand-name .b-top .b-accent {
+    color: #e2661e;
+  }
+  .brand .brand-name .b-sub {
+    font-size: clamp(10px, 1.6vw, 12px);
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--steel);
+    margin-top: 3px;
+  }
+
+  /* ---------- header text ---------- */
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--line);
+    background: rgba(16,24,48,0.8);
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--steel);
+    margin-bottom: 26px;
+  }
+  .status-chip .dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 10px var(--amber);
+    animation: blink 1.2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.25; }
+  }
+
+  h1 {
+    font-size: clamp(30px, 5.4vw, 56px);
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-align: center;
+    line-height: 1.15;
+  }
+  h1 .accent {
+    background: linear-gradient(90deg, var(--amber), var(--amber-hot));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .sub {
+    margin-top: 16px;
+    max-width: 560px;
+    text-align: center;
+    color: var(--steel);
+    font-size: clamp(14px, 1.8vw, 17px);
+    line-height: 1.65;
+  }
+
+  /* ---------- the factory scene ---------- */
+  .scene {
+    width: 100%;
+    max-width: 800px;
+    margin-top: 26px;
+    filter: drop-shadow(0 18px 40px rgba(0,0,0,0.45));
+  }
+  .scene svg { width: 100%; height: auto; display: block; }
+
+  /* gear rotations */
+  .gear-cw  { animation: spin 9s linear infinite; }
+  .gear-ccw { animation: spin 9s linear infinite reverse; }
+  .gear-cw.fast  { animation-duration: 5.4s; }
+  .gear-ccw.fast { animation-duration: 5.4s; }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .gear-cw, .gear-ccw { transform-box: fill-box; transform-origin: center; }
+
+  /* robot arm articulation */
+  .arm-shoulder {
+    transform-box: fill-box;
+    transform-origin: 14px 86px;
+    animation: shoulder 6s ease-in-out infinite;
+  }
+  @keyframes shoulder {
+    0%, 12%  { transform: rotate(-6deg); }
+    35%, 50% { transform: rotate(24deg); }
+    72%, 84% { transform: rotate(-14deg); }
+    100%     { transform: rotate(-6deg); }
+  }
+  .arm-elbow {
+    transform-box: fill-box;
+    transform-origin: 10px 10px;
+    animation: elbow 6s ease-in-out infinite;
+  }
+  @keyframes elbow {
+    0%, 12%  { transform: rotate(18deg); }
+    35%, 50% { transform: rotate(-38deg); }
+    72%, 84% { transform: rotate(30deg); }
+    100%     { transform: rotate(18deg); }
+  }
+  .arm-claw-l {
+    transform-box: fill-box;
+    transform-origin: 4px 2px;
+    animation: clawL 6s ease-in-out infinite;
+  }
+  .arm-claw-r {
+    transform-box: fill-box;
+    transform-origin: 4px 2px;
+    animation: clawR 6s ease-in-out infinite;
+  }
+  @keyframes clawL {
+    0%, 30%  { transform: rotate(0deg); }
+    40%, 60% { transform: rotate(-16deg); }
+    70%, 100%{ transform: rotate(0deg); }
+  }
+  @keyframes clawR {
+    0%, 30%  { transform: rotate(0deg); }
+    40%, 60% { transform: rotate(16deg); }
+    70%, 100%{ transform: rotate(0deg); }
+  }
+
+  /* conveyor: crates slide across, rollers spin */
+  .crates { animation: convey 7s linear infinite; }
+  @keyframes convey {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-232px); }
+  }
+  .roller {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: spin 1.6s linear infinite reverse;
+  }
+
+  /* piston pumping */
+  .piston-rod { animation: piston 1.5s ease-in-out infinite; }
+  @keyframes piston {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(16px); }
+  }
+
+  /* stack light lamps */
+  .lamp-red    { animation: lampPulse 3.6s ease-in-out infinite; }
+  .lamp-amber  { animation: lampPulse 3.6s ease-in-out infinite 1.2s; }
+  .lamp-green  { animation: lampPulse 3.6s ease-in-out infinite 2.4s; }
+  @keyframes lampPulse {
+    0%, 25%, 100% { opacity: 0.18; }
+    8%, 16%       { opacity: 1; }
+  }
+
+  /* sparks at the weld point */
+  .spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: spark 6s ease-out infinite;
+  }
+  .spark.s2 { animation-delay: 0.15s; }
+  .spark.s3 { animation-delay: 0.3s; }
+  .spark.s4 { animation-delay: 0.45s; }
+  @keyframes spark {
+    0%, 38%  { opacity: 0; transform: translate(0,0) scale(0.4); }
+    42%      { opacity: 1; transform: translate(-6px,-10px) scale(1); }
+    50%      { opacity: 0.8; transform: translate(-14px,-22px) scale(0.7); }
+    58%, 100%{ opacity: 0; transform: translate(-20px,-30px) scale(0.2); }
+  }
+  .weld-glow {
+    opacity: 0;
+    animation: weldGlow 6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes weldGlow {
+    0%, 38%, 62%, 100% { opacity: 0; }
+    42%, 55%           { opacity: 0.9; }
+  }
+
+  /* smoke puffs from the stack */
+  .smoke {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: smoke 5s ease-out infinite;
+  }
+  .smoke.m2 { animation-delay: 1.6s; }
+  .smoke.m3 { animation-delay: 3.2s; }
+  @keyframes smoke {
+    0%   { opacity: 0;    transform: translateY(0) scale(0.5); }
+    15%  { opacity: 0.45; }
+    100% { opacity: 0;    transform: translateY(-58px) scale(1.7); }
+  }
+
+  /* antenna signal rings */
+  .signal {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: signal 2.4s ease-out infinite;
+    opacity: 0;
+  }
+  .signal.g2 { animation-delay: 0.8s; }
+  @keyframes signal {
+    0%   { opacity: 0.9; transform: scale(0.3); }
+    100% { opacity: 0;   transform: scale(1.6); }
+  }
+
+  /* ---------- progress bar ---------- */
+  .progress-block {
+    width: min(560px, 88vw);
+    margin-top: 28px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--steel);
+    margin-bottom: 10px;
+  }
+  .progress-meta .pct { color: var(--amber); font-weight: 700; }
+  .bar {
+    height: 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg-panel);
+    overflow: hidden;
+    position: relative;
+  }
+  .bar .fill {
+    height: 100%;
+    width: 72%;
+    border-radius: 999px;
+    background: repeating-linear-gradient(
+      -55deg,
+      var(--amber-hot) 0 14px,
+      var(--amber) 14px 28px
+    );
+    background-size: 40px 100%;
+    animation: barStripes 1.1s linear infinite, barGrow 3.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    box-shadow: 0 0 18px rgba(255,140,26,0.45);
+  }
+  @keyframes barStripes {
+    0%   { background-position: 0 0; }
+    100% { background-position: 40px 0; }
+  }
+  @keyframes barGrow {
+    from { width: 0%; }
+    to   { width: 72%; }
+  }
+
+  /* ---------- info / contact row ---------- */
+  .info-row {
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+  }
+  .info-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid var(--line);
+    background: rgba(16,24,48,0.75);
+    border-radius: 14px;
+    padding: 14px 22px;
+    font-size: 14px;
+    color: var(--steel);
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .info-card:hover { border-color: var(--amber); transform: translateY(-2px); }
+  .info-card strong { color: var(--white); font-weight: 600; }
+  .info-card a { color: var(--amber); text-decoration: none; }
+  .info-card a:hover { text-decoration: underline; }
+  .info-card svg { width: 20px; height: 20px; flex: none; }
+
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 0 0 26px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    color: var(--steel-dim);
+    text-align: center;
+  }
+
+  /* Respect reduced-motion by calming the flashing / drifting effects that can
+     bother motion-sensitive users, while keeping the core mechanical loops
+     (gears, robot arm, conveyor, piston) running so the scene still feels alive. */
+  @media (prefers-reduced-motion: reduce) {
+    .scanline,
+    .status-chip .dot,
+    .lamp-red, .lamp-amber, .lamp-green,
+    .spark, .weld-glow,
+    .signal, .smoke {
+      animation: none !important;
+    }
+    .status-chip .dot { opacity: 1; }
+    .lamp-red, .lamp-amber, .lamp-green { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+<div class="hazard top"></div>
+<div class="hazard bottom"></div>
+
+<main class="wrap">
+
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M135 770 C200 470 300 280 400 200 C440 170 476 150 512 150 C548 150 584 170 624 200 C724 280 820 470 858 672 A99 99 0 0 1 660 672 C620 500 560 455 512 400 C464 455 380 620 305 770 L135 770 Z" fill="#e2661e"/>
+      <path d="M320 770 L452 558 Q480 522 508 558 L640 770 L515 770 L480 730 L445 770 Z" fill="#e2661e"/>
+    </svg>
+    <span class="brand-name">
+      <span class="b-top"><span class="b-accent">Apogee</span> Automation</span>
+      <span class="b-sub">Systems</span>
+    </span>
+  </div>
+
+  <div class="status-chip">
+    <span class="dot"></span>
+    System Upgrade In Progress
+  </div>
+
+  <h1>We're Fine-Tuning <span class="accent">the Machinery</span></h1>
+  <p class="sub">
+    Our site is undergoing scheduled maintenance. The robots are on it —
+    recalibrating, upgrading and polishing every component. We'll be back online shortly.
+  </p>
+
+  <!-- =========== FACTORY SCENE =========== -->
+  <div class="scene" role="img" aria-label="Animated industrial automation scene: robotic arm, gears, conveyor belt and stack light">
+    <svg viewBox="0 0 860 360" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3a4a74"/>
+          <stop offset="1" stop-color="#222f52"/>
+        </linearGradient>
+        <linearGradient id="metalLight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#54689c"/>
+          <stop offset="1" stop-color="#33436f"/>
+        </linearGradient>
+        <linearGradient id="crateGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffc169"/>
+          <stop offset="1" stop-color="#e8912c"/>
+        </linearGradient>
+        <radialGradient id="glowAmber" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#ffd28a" stop-opacity="0.9"/>
+          <stop offset="1" stop-color="#ff8c1a" stop-opacity="0"/>
+        </radialGradient>
+        <!-- reusable gear shape (12 teeth) -->
+        <g id="gearShape">
+          <path d="M0,-46 L8,-46 10,-33 A34,34 0 0 1 22,-28 L33,-36 39,-30 32,-19 A34,34 0 0 1 37,-7 L50,-4 50,4 37,7 A34,34 0 0 1 32,19 L39,30 33,36 22,28 A34,34 0 0 1 10,33 L8,46 0,46 -8,46 -10,33 A34,34 0 0 1 -22,28 L-33,36 -39,30 -32,19 A34,34 0 0 1 -37,7 L-50,4 -50,-4 -37,-7 A34,34 0 0 1 -32,-19 L-39,-30 -33,-36 -22,-28 A34,34 0 0 1 -10,-33 L-8,-46 Z"/>
+          <circle r="15" fill="#0b1020"/>
+          <circle r="7" fill="none" stroke-width="3"/>
+        </g>
+      </defs>
+
+      <!-- ============ background silhouettes ============ -->
+      <g opacity="0.5">
+        <!-- factory building with smoke stack -->
+        <rect x="700" y="140" width="120" height="140" rx="4" fill="#141d3a"/>
+        <polygon points="700,140 760,105 820,140" fill="#182348"/>
+        <rect x="726" y="70" width="20" height="72" fill="#141d3a"/>
+        <rect x="722" y="64" width="28" height="8" rx="3" fill="#1c2850"/>
+        <!-- windows -->
+        <rect x="716" y="160" width="18" height="18" rx="2" fill="#22315e"/>
+        <rect x="744" y="160" width="18" height="18" rx="2" fill="#22315e"/>
+        <rect x="772" y="160" width="18" height="18" rx="2" fill="#22315e"/>
+        <rect x="716" y="190" width="18" height="18" rx="2" fill="#22315e"/>
+        <rect x="744" y="190" width="18" height="18" rx="2" fill="#ffb34733"/>
+        <rect x="772" y="190" width="18" height="18" rx="2" fill="#22315e"/>
+        <!-- smoke -->
+        <circle class="smoke"    cx="736" cy="58" r="10" fill="#8fa3c8"/>
+        <circle class="smoke m2" cx="740" cy="56" r="8"  fill="#8fa3c8"/>
+        <circle class="smoke m3" cx="732" cy="57" r="9"  fill="#8fa3c8"/>
+      </g>
+
+      <!-- ============ gear cluster (left) ============ -->
+      <g transform="translate(96,150)">
+        <g class="gear-cw">
+          <use href="#gearShape" fill="#2c3b66" stroke="#4a5d94"/>
+        </g>
+      </g>
+      <g transform="translate(178,116) scale(0.72)">
+        <g class="gear-ccw fast">
+          <use href="#gearShape" fill="#374a7d" stroke="#5a6fa8"/>
+        </g>
+      </g>
+      <g transform="translate(170,206) scale(0.52)">
+        <g class="gear-cw fast">
+          <use href="#gearShape" fill="#ffb347" stroke="#ffd28a" opacity="0.92"/>
+        </g>
+      </g>
+
+      <!-- ============ piston unit ============ -->
+      <g transform="translate(258,120)">
+        <rect x="-6" y="-34" width="52" height="26" rx="4" fill="url(#metalLight)" stroke="#4a5d94"/>
+        <g class="piston-rod">
+          <rect x="14" y="-10" width="12" height="52" rx="3" fill="#55668f"/>
+          <rect x="4" y="40" width="32" height="14" rx="4" fill="url(#metal)" stroke="#4a5d94"/>
+        </g>
+        <rect x="12" y="54" width="16" height="20" fill="#2c3b66"/>
+        <rect x="-6" y="72" width="52" height="10" rx="3" fill="#1c2850"/>
+      </g>
+
+      <!-- ============ stack light (signal tower) ============ -->
+      <g transform="translate(660,120)">
+        <rect x="-5" y="96" width="34" height="12" rx="3" fill="#1c2850"/>
+        <rect x="6" y="66" width="12" height="34" fill="#3a4a74"/>
+        <rect x="-2" y="-12" width="28" height="80" rx="6" fill="#141d3a" stroke="#2c3b66"/>
+        <rect class="lamp-red"   x="2" y="-8" width="20" height="22" rx="4" fill="#ff5252"/>
+        <rect class="lamp-amber" x="2" y="18" width="20" height="22" rx="4" fill="#ffb347"/>
+        <rect class="lamp-green" x="2" y="44" width="20" height="22" rx="4" fill="#3ddc84"/>
+        <!-- antenna with signal -->
+        <line x1="12" y1="-12" x2="12" y2="-34" stroke="#4a5d94" stroke-width="3"/>
+        <circle cx="12" cy="-38" r="4" fill="#35d0e0"/>
+        <circle class="signal"    cx="12" cy="-38" r="14" fill="none" stroke="#35d0e0" stroke-width="2"/>
+        <circle class="signal g2" cx="12" cy="-38" r="14" fill="none" stroke="#35d0e0" stroke-width="2"/>
+      </g>
+
+      <!-- ============ robotic arm ============ -->
+      <g transform="translate(430,278)">
+        <!-- base -->
+        <rect x="-52" y="-18" width="104" height="18" rx="6" fill="url(#metal)" stroke="#4a5d94"/>
+        <rect x="-30" y="-42" width="60" height="28" rx="8" fill="url(#metalLight)" stroke="#4a5d94"/>
+        <!-- shoulder pivot: group rotates around (0,-42) -->
+        <g transform="translate(-14,-128)">
+          <g class="arm-shoulder">
+            <!-- upper arm: local pivot at (14,86) -->
+            <rect x="6" y="-4" width="16" height="94" rx="8" fill="url(#metalLight)" stroke="#5a6fa8"/>
+            <circle cx="14" cy="86" r="13" fill="#222f52" stroke="#5a6fa8" stroke-width="2"/>
+            <circle cx="14" cy="86" r="5" fill="#ffb347"/>
+            <!-- elbow joint at top of upper arm (14,2) -->
+            <g transform="translate(4,-8)">
+              <g class="arm-elbow">
+                <!-- forearm: local pivot (10,10) -->
+                <circle cx="10" cy="10" r="11" fill="#222f52" stroke="#5a6fa8" stroke-width="2"/>
+                <circle cx="10" cy="10" r="4" fill="#35d0e0"/>
+                <rect x="10" y="2" width="78" height="15" rx="7" fill="url(#metalLight)" stroke="#5a6fa8"/>
+                <!-- wrist + gripper -->
+                <g transform="translate(86,9.5)">
+                  <circle r="8" fill="#222f52" stroke="#5a6fa8" stroke-width="2"/>
+                  <g transform="translate(4,-4)">
+                    <g class="arm-claw-l">
+                      <path d="M0,0 q16,-8 24,2 l-5,5 q-8,-7 -17,-1 Z" fill="#ffb347"/>
+                    </g>
+                  </g>
+                  <g transform="translate(4,4)">
+                    <g class="arm-claw-r">
+                      <path d="M0,0 q16,8 24,-2 l-5,-5 q-8,7 -17,1 Z" fill="#ffb347"/>
+                    </g>
+                  </g>
+                  <!-- weld glow + sparks at tool tip -->
+                  <circle class="weld-glow" cx="26" cy="0" r="14" fill="url(#glowAmber)"/>
+                  <circle class="spark"    cx="26" cy="0" r="2.4" fill="#ffd28a"/>
+                  <circle class="spark s2" cx="28" cy="2" r="1.8" fill="#ff8c1a"/>
+                  <circle class="spark s3" cx="24" cy="-2" r="2"  fill="#fff1d6"/>
+                  <circle class="spark s4" cx="27" cy="1" r="1.5" fill="#ffb347"/>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- ============ conveyor belt ============ -->
+      <g transform="translate(0,300)">
+        <!-- crates (clipped to belt span) -->
+        <clipPath id="beltClip"><rect x="60" y="-46" width="740" height="50"/></clipPath>
+        <g clip-path="url(#beltClip)">
+          <g class="crates">
+            <!-- repeat pattern every 232px; extra copies fill the wrap-around -->
+            <g id="crateRow">
+              <g transform="translate(120,-34)">
+                <rect width="44" height="34" rx="4" fill="url(#crateGrad)" stroke="#b96f14"/>
+                <line x1="0" y1="17" x2="44" y2="17" stroke="#b96f14" stroke-width="2"/>
+                <line x1="22" y1="0" x2="22" y2="34" stroke="#b96f14" stroke-width="2"/>
+              </g>
+              <g transform="translate(236,-28)">
+                <rect width="36" height="28" rx="4" fill="#33436f" stroke="#5a6fa8"/>
+                <circle cx="18" cy="14" r="8" fill="none" stroke="#35d0e0" stroke-width="2.5"/>
+              </g>
+            </g>
+            <use href="#crateRow" x="232"/>
+            <use href="#crateRow" x="464"/>
+            <use href="#crateRow" x="696"/>
+          </g>
+        </g>
+        <!-- belt body -->
+        <rect x="56" y="2" width="748" height="18" rx="9" fill="#141d3a" stroke="#2c3b66"/>
+        <!-- rollers -->
+        <g fill="#222f52" stroke="#4a5d94" stroke-width="2">
+          <g class="roller"><circle cx="86"  cy="11" r="7"/><line x1="81" y1="11" x2="91" y2="11" stroke="#8fa3c8"/></g>
+          <g class="roller"><circle cx="188" cy="11" r="7"/><line x1="183" y1="11" x2="193" y2="11" stroke="#8fa3c8"/></g>
+          <g class="roller"><circle cx="290" cy="11" r="7"/><line x1="285" y1="11" x2="295" y2="11" stroke="#8fa3c8"/></g>
+          <g class="roller"><circle cx="392" cy="11" r="7"/><line x1="387" y1="11" x2="397" y2="11" stroke="#8fa3c8"/></g>
+          <g class="roller"><circle cx="494" cy="11" r="7"/><line x1="489" y1="11" x2="499" y2="11" stroke="#8fa3c8"/></g>
+          <g class="roller"><circle cx="596" cy="11" r="7"/><line x1="591" y1="11" x2="601" y2="11" stroke="#8fa3c8"/></g>
+          <g class="roller"><circle cx="698" cy="11" r="7"/><line x1="693" y1="11" x2="703" y2="11" stroke="#8fa3c8"/></g>
+          <g class="roller"><circle cx="774" cy="11" r="7"/><line x1="769" y1="11" x2="779" y2="11" stroke="#8fa3c8"/></g>
+        </g>
+        <!-- legs -->
+        <rect x="110" y="20" width="10" height="34" fill="#1c2850"/>
+        <rect x="740" y="20" width="10" height="34" fill="#1c2850"/>
+        <!-- floor line -->
+        <line x1="20" y1="56" x2="840" y2="56" stroke="#1e2a4a" stroke-width="2"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- =========== progress =========== -->
+  <div class="progress-block">
+    <div class="progress-meta">
+      <span>Upgrade Progress</span>
+      <span class="pct" id="pct">0%</span>
+    </div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+  </div>
+
+  <!-- =========== contact =========== -->
+  <div class="info-row">
+    <div class="info-card">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.8">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>
+      </svg>
+      <span>Estimated downtime&nbsp;<strong>~2 hours</strong></span>
+    </div>
+    <div class="info-card">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.8">
+        <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>
+      </svg>
+      <span>Need help?&nbsp;<a href="mailto:help@apogeeautomation.lk">help@apogeeautomation.lk</a></span>
+    </div>
+  </div>
+
+</main>
+
+<footer>&copy; 2026 APOGEE AUTOMATION SYSTEMS — WE APPRECIATE YOUR PATIENCE</footer>
+
+<script>
+  // Animated percentage counter synced to the bar-grow animation (3.2s → 72%)
+  (function () {
+    var el = document.getElementById('pct');
+    var target = 72, dur = 3200, start = null;
+    function ease(t) { return 1 - Math.pow(1 - t, 3); }
+    function frame(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      el.textContent = Math.round(ease(p) * target) + '%';
+      if (p < 1) requestAnimationFrame(frame);
+      else creep();
+    }
+    // after the initial fill, slowly creep upward for a "live" feel
+    function creep() {
+      var fill = document.getElementById('fill');
+      var val = target;
+      setInterval(function () {
+        if (val < 97) {
+          val += Math.random() < 0.4 ? 1 : 0;
+          el.textContent = val + '%';
+          fill.style.width = val + '%';
+          fill.style.animation = 'barStripes 1.1s linear infinite';
+        }
+      }, 4000);
+    }
+    requestAnimationFrame(frame);
+  })();
+</script>
+
+</body>
+</html>
